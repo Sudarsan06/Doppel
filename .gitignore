@@ -1,0 +1,80 @@
+
+# ==========================================
+# ENVIRONMENT VARIABLES & SECRETS
+# ==========================================
+.env
+.env.*
+!.env.example
+
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+secrets/
+credentials/
+
+# ==========================================
+# SPRING BOOT CONFIGURATION
+# ==========================================
+**/application.yml
+**/application.yaml
+**/application.properties
+
+**/application-*.yml
+**/application-*.yaml
+**/application-*.properties
+
+# Safe example templates can be committed
+!**/application-example.yml
+!**/application-example.yaml
+!**/application-example.properties
+
+# ==========================================
+# DATABASE / LOCAL DATA
+# ==========================================
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+database-backups/
+backups/
+
+# ==========================================
+# JAVA / MAVEN
+# ==========================================
+**/target/
+*.class
+*.jar
+*.war
+
+# ==========================================
+# NODE / REACT / VITE
+# ==========================================
+**/node_modules/
+**/dist/
+**/build/
+**/.vite/
+
+# ==========================================
+# LOGS
+# ==========================================
+*.log
+logs/
+
+# ==========================================
+# IDE / EDITORS
+# ==========================================
+.idea/
+.vscode/
+*.iml
+*.suo
+*.user
+
+# ==========================================
+# OPERATING SYSTEM
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,556 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap");
+
+/* ============================================================
+   Design tokens: dark base, soft indigo/violet glow, glass surfaces
+   ============================================================ */
+:root {
+  --bg: #000000;
+  --ink: #f5f5f7;
+  --ink-2: #bdbdbd;
+  --ink-3: #919191;
+  --glass: rgba(255, 255, 255, 0.055);
+  --glass-strong: rgba(255, 255, 255, 0.09);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-highlight: rgba(255, 255, 255, 0.22);
+  --field: rgba(255, 255, 255, 0.045);
+  --field-border: rgba(255, 255, 255, 0.16);
+  --glow-1: rgba(255, 255, 255, 0.10);
+  --glow-2: rgba(255, 255, 255, 0.06);
+  --glow-3: rgba(255, 255, 255, 0.05);
+  --error: #fca5a5;
+  --error-bg: rgba(220, 38, 38, 0.12);
+  --error-line: rgba(252, 165, 165, 0.35);
+  --ok: #86efac;
+  --ok-bg: rgba(34, 197, 94, 0.1);
+  --ok-line: rgba(134, 239, 172, 0.3);
+  --radius: 10px;
+  --radius-lg: 20px;
+  --control-h: 48px;
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, p, ul { margin: 0; }
+button, input { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+h2:focus { outline: none; }
+
+/* ============================================================
+   Page + ambient glow (what the glass sits on)
+   ============================================================ */
+.app {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(380px, 6fr) 5fr;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+          radial-gradient(60% 50% at 12% 18%, var(--glow-1), transparent 70%),
+          radial-gradient(50% 45% at 88% 12%, var(--glow-2), transparent 70%),
+          radial-gradient(55% 50% at 70% 100%, var(--glow-3), transparent 70%),
+          var(--bg);
+}
+/* fine grid texture, faded at the edges */
+.app::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+          linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse at 40% 40%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 40% 40%, #000 20%, transparent 75%);
+}
+
+/* ============================================================
+   Brand panel
+   ============================================================ */
+.brand-panel {
+  padding: clamp(28px, 4vw, 48px) clamp(32px, 6vw, 88px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.brand,
+.mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.brand-mark { display: block; width: 34px; height: 34px; flex: none; }
+
+.brand-body { max-width: 460px; }
+
+.graph {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin-bottom: clamp(24px, 4vh, 40px);
+}
+.graph .edges line { stroke: rgba(255, 255, 255, 0.22); stroke-width: 1.5; }
+.graph .edges line.hot { stroke: #ffffff; stroke-width: 1.8; }
+.graph .nodes circle {
+  fill: #0d0d0d;
+  stroke: rgba(255, 255, 255, 0.45);
+  stroke-width: 1.5;
+}
+.graph .nodes circle.affected {
+  stroke: #ffffff;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.24));
+}
+.graph .nodes circle.changed {
+  fill: #fff;
+  stroke: #fff;
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.63));
+}
+
+.brand-body h1 {
+  font-size: clamp(26px, 2.8vw, 38px);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin-bottom: 14px;
+}
+.brand-body p { color: var(--ink-2); margin-bottom: 24px; max-width: 42ch; }
+.brand-body ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  color: var(--ink-2);
+}
+.brand-body li { position: relative; padding-left: 20px; }
+.brand-body li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 10px;
+  height: 1.5px;
+  background: linear-gradient(90deg, #ffffff, #bdbdbd);
+}
+
+.brand-footer { font-size: 13px; color: var(--ink-3); }
+
+/* ============================================================
+   Form panel + glass card
+   ============================================================ */
+.form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+}
+
+.form-box {
+  width: 100%;
+  max-width: 420px;
+  padding: clamp(24px, 3.2vw, 36px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  background:
+          linear-gradient(145deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  box-shadow:
+          inset 0 1px 0 var(--glass-highlight),
+          0 24px 60px -12px rgba(0, 0, 0, 0.6),
+          0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .form-box { background: #141414; }
+}
+
+.mobile-brand { display: none; margin-bottom: 24px; }
+
+.heading { margin-bottom: 24px; }
+.heading h2 {
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+.heading p { color: var(--ink-2); }
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin: -4px 0 12px -10px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+/* ============================================================
+   Notices
+   ============================================================ */
+.notice {
+  padding: 12px 14px;
+  margin-bottom: 20px;
+  border: 1px solid;
+  border-radius: var(--radius);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.notice.error { color: var(--error); background: var(--error-bg); border-color: var(--error-line); }
+.notice.success { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-line); }
+
+/* ============================================================
+   Fields
+   ============================================================ */
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.field { margin-bottom: 18px; }
+.field label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; }
+
+.field input,
+.otp input {
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 14px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  background: var(--field);
+  color: var(--ink);
+  font-size: 15px;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.field input::placeholder { color: #707070; }
+.field input:focus,
+.otp input:focus {
+  outline: none;
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.17);
+}
+.field input[aria-invalid="true"] { border-color: var(--error); }
+
+/* keep browser autofill from painting a bright yellow/white box */
+.field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+  transition: background-color 9999s ease-out;
+  box-shadow: 0 0 0 1000px #141414 inset;
+}
+
+.hint { margin-top: 6px; font-size: 13px; color: var(--ink-3); }
+.field-error { margin-top: 6px; font-size: 13px; color: var(--error); }
+
+.password-wrap { position: relative; }
+.password-wrap input { padding-right: 68px; }
+.toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  height: 40px;
+  min-width: 52px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.strength { display: flex; align-items: center; gap: 10px; margin: -6px 0 18px; }
+.strength-bars { display: flex; gap: 4px; }
+.strength-bars span {
+  width: 28px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.strength-bars span.on { background: linear-gradient(90deg, #ffffff, #d4d4d4); }
+.strength-label { font-size: 13px; color: var(--ink-3); }
+
+.inline-link { display: flex; justify-content: flex-end; margin: -8px 0 16px; }
+
+/* ============================================================
+   OTP
+   ============================================================ */
+.otp-block { margin-bottom: 24px; }
+.otp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.otp input {
+  height: 56px;
+  padding: 0;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 500;
+}
+.otp input.invalid { border-color: var(--error); }
+.otp input:disabled { opacity: 0.5; }
+.resend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+/* ============================================================
+   Buttons + links
+   ============================================================ */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: var(--control-h);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+  touch-action: manipulation;
+}
+.btn:disabled { cursor: not-allowed; opacity: 0.6; }
+.btn-primary {
+  background: #fff;
+  color: #000;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3), 0 8px 24px -8px rgba(255, 255, 255, 0.19);
+}
+.btn-google {
+  background: var(--glass);
+  border-color: var(--glass-border);
+  color: var(--ink);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.btn-google svg { background: #fff; border-radius: 50%; padding: 2px; box-sizing: content-box; }
+
+.link {
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.link:disabled { color: var(--ink-3); cursor: not-allowed; }
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.divider::before,
+.divider::after { content: ""; flex: 1; height: 1px; background: rgba(255, 255, 255, 0.12); }
+
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin-top: 24px;
+  color: var(--ink-3);
+  font-size: 14px;
+}
+.legal { margin-top: 16px; text-align: center; font-size: 12px; color: var(--ink-3); }
+.done .hint { margin: 0 0 16px; }
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(0, 0, 0, 0.25);
+  border-top-color: #000;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Hover effects only where a real hover exists (not on touch screens) */
+@media (hover: hover) {
+  .back:hover, .toggle:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+  .field input:hover:not(:focus),
+  .otp input:hover:not(:focus):not(:disabled) { border-color: rgba(255, 255, 255, 0.32); }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 12px 30px -8px rgba(255, 255, 255, 0.24);
+  }
+  .btn-google:hover:not(:disabled) { background: var(--glass-strong); border-color: rgba(255, 255, 255, 0.28); }
+  .link:hover:not(:disabled) { text-decoration-thickness: 2px; }
+}
+.btn:active:not(:disabled) { transform: scale(0.99); }
+
+/* ============================================================
+   Responsive: laptop (default) > tablet > phone
+   ============================================================ */
+
+/* Large screens: keep content from stretching */
+@media (min-width: 1600px) {
+  .app { grid-template-columns: 1fr 1fr; }
+  .brand-body { max-width: 520px; }
+  .form-box { max-width: 460px; }
+}
+
+/* Small laptops / large tablets landscape */
+@media (max-width: 1100px) {
+  .app { grid-template-columns: minmax(320px, 5fr) 6fr; }
+  .brand-panel { padding-inline: 32px; }
+}
+
+/* Tablets and below: one centred glass card, compact brand on top */
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .brand-panel { display: none; }
+  .mobile-brand { display: flex; }
+  .form-panel {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: max(32px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+    max(32px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  }
+  .form-box { max-width: 460px; }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  .form-panel {
+    align-items: flex-start;
+    padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  .form-box { padding: 22px 18px; border-radius: 16px; max-width: none; }
+  .heading h2 { font-size: 24px; }
+  /* 16px inputs stop iOS Safari zooming in on focus */
+  .field input, .otp input { font-size: 16px; }
+  .otp { gap: 6px; }
+  .otp input { height: 52px; }
+  .strength-bars span { width: 22px; }
+}
+
+@media (max-width: 380px) {
+  .row { grid-template-columns: 1fr; gap: 0; }
+  .otp input { height: 48px; font-size: 18px; }
+}
+
+/* Phones in landscape / very short windows */
+@media (max-height: 560px) and (orientation: landscape) {
+  .form-panel { align-items: flex-start; padding-block: 16px; }
+  .heading { margin-bottom: 16px; }
+  .divider { margin: 14px 0; }
+  .field { margin-bottom: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Users who ask for less transparency or higher contrast get a solid card */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .form-box { background: #141414; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: rgba(255,255,255,0.4); }
+  .btn-google { background: #1a1a1a; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+
+/* ============================================================
+   Ripple brand: wordmark, entrance, ripple rings
+   ============================================================ */
+.wordmark { font-size: 20px; font-weight: 600; letter-spacing: -0.03em; }
+.brand, .mobile-brand { gap: 12px; }
+
+/* the one orchestrated moment: card settles in, graph rings ripple out once */
+@keyframes settle { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.form-box { animation: settle 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+@keyframes ring {
+  0%   { r: 13; opacity: 0.7; }
+  100% { r: 120; opacity: 0; }
+}
+.graph .ripple {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1;
+  opacity: 0;
+  animation: ring 3.2s cubic-bezier(0.2, 0.6, 0.3, 1) 2 both;
+}
+.graph .ripple.r2 { animation-delay: 0.6s; }
+.graph .ripple.r3 { animation-delay: 1.2s; }
+
+/* Caps Lock feedback (HCI: visibility of system state) */
+.caps { margin-top: 6px; font-size: 13px; color: var(--ink-2); }
+.caps::before { content: "\21EA"; margin-right: 6px; }
+
+/* pressed state on the primary button echoes the ripple */
+.btn-primary { position: relative; overflow: hidden; }
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(0,0,0,0.14) 0%, transparent 60%);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.25s, transform 0.4s;
+}
+.btn-primary:active:not(:disabled)::after { opacity: 1; transform: scale(1.6); transition-duration: 0s; }
+
+.brand-body h1 { font-size: clamp(30px, 3.4vw, 46px); line-height: 1.1; letter-spacing: -0.035em; }
+.brand-body .lede { color: var(--ink-2); font-size: 17px; max-width: 40ch; margin-bottom: 28px; }
+.brand-body li { color: var(--ink); }
+.brand-body li::before { background: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .graph .ripple { animation: none; opacity: 0; }
+  .form-box { animation: none; }
+}
+
+/* Doppel: the dashed copy behind the graph is the "twin" */
+.graph .ghost line { stroke: rgba(255, 255, 255, 0.28); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.graph .ghost circle { fill: none; stroke: rgba(255, 255, 255, 0.28); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.graph .ripple { display: none; }
