@@ -74,7 +74,6 @@ public class SecurityConfig {
                                 "/api/auth/verify-otp",
                                 "/api/auth/resend-otp",
                                 "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/auth/test").permitAll()
                         .requestMatchers("/api/test/hello").authenticated()
                         .requestMatchers("/api/test/admin").hasRole("ADMIN")
                         .requestMatchers("/api/test/developer")

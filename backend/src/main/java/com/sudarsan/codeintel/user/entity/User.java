@@ -44,6 +44,11 @@ public class User {
     @Column(nullable = false)
     private Boolean emailVerified = false;
 
+    // OTP emails sent in the current one-hour window (nullable for existing rows)
+    private LocalDateTime otpWindowStart;
+
+    private Integer otpSendCount;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

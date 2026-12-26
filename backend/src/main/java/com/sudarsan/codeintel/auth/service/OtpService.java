@@ -4,6 +4,7 @@ package com.sudarsan.codeintel.auth.service;
 import com.sudarsan.codeintel.auth.entity.EmailOtp;
 import com.sudarsan.codeintel.auth.repository.EmailOtpRepository;
 import com.sudarsan.codeintel.auth.dto.VerifyOtpRequest;
+import com.sudarsan.codeintel.common.exception.TooManyRequestsException;
 import com.sudarsan.codeintel.user.entity.User;
 import com.sudarsan.codeintel.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,10 +24,14 @@ public class OtpService {
     private final EmailService emailService;
     private final PasswordEncoder passwordEncoder;
 
+    private static final int MAX_SENDS_PER_HOUR = 5;
+
     private final SecureRandom secureRandom = new SecureRandom();
 
     @Transactional
     public void generateAndSendOtp(User user) {
+
+        countSend(user);
 
         String otp = String.format("%06d", secureRandom.nextInt(1_000_000));
 
@@ -46,10 +51,27 @@ public class OtpService {
         emailService.sendOtp(user.getEmail(), otp);
     }
 
+    private void countSend(User user) {
+        LocalDateTime now = LocalDateTime.now();
+
+        if (user.getOtpWindowStart() == null
+                || user.getOtpWindowStart().plusHours(1).isBefore(now)) {
+            user.setOtpWindowStart(now);
+            user.setOtpSendCount(0);
+        }
+
+        if (user.getOtpSendCount() >= MAX_SENDS_PER_HOUR) {
+            throw new TooManyRequestsException(
+                    "Too many OTP requests. Try again in an hour.");
+        }
+
+        user.setOtpSendCount(user.getOtpSendCount() + 1);
+    }
+
     @Transactional
     public boolean verifyOtp(VerifyOtpRequest request) {
 
-        User user = userRepository.findByEmail(request.getEmail())
+        User user = userRepository.findByEmailForUpdate(request.getEmail())
                 .orElseThrow(() ->
                         new IllegalArgumentException("User not found"));
 
@@ -68,7 +90,7 @@ public class OtpService {
         }
 
         if (emailOtp.getAttempts() >= 5) {
-            throw new IllegalArgumentException(
+            throw new TooManyRequestsException(
                     "Maximum OTP attempts exceeded. Request a new OTP.");
         }
 
@@ -90,7 +112,7 @@ public class OtpService {
     }
 
     private User getUserByEmail(String email) {
-        return userRepository.findByEmail(email)
+        return userRepository.findByEmailForUpdate(email)
                 .orElseThrow(() ->
                         new IllegalArgumentException("User not found")
                 );
@@ -110,7 +132,7 @@ public class OtpService {
                 .ifPresent(existingOtp -> {
                     if (LocalDateTime.now()
                             .isBefore(existingOtp.getLastSentAt().plusSeconds(60))) {
-                        throw new IllegalArgumentException(
+                        throw new TooManyRequestsException(
                                 "Please wait 60 seconds before requesting another OTP.");
                     }
                 });

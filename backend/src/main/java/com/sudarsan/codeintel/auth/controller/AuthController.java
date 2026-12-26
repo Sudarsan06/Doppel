@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import com.sudarsan.codeintel.auth.dto.VerifyOtpRequest;
 import com.sudarsan.codeintel.auth.service.OtpService;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -68,12 +69,10 @@ public class AuthController {
                 .data(null)
                 .build();
 
-        return ResponseEntity.ok(response);
-    }
-
-    @GetMapping("/test")
-    public ResponseEntity<String> test() {
-        return ResponseEntity.ok("Auth endpoint is accessible");
+        // Returned, not thrown, so the failed-attempt count is still committed
+        return ResponseEntity
+                .status(verified ? HttpStatus.OK : HttpStatus.BAD_REQUEST)
+                .body(response);
     }
 
     @PostMapping("/resend-otp")
