@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Routes, Route, NavLink, Link, Navigate, useNavigate, useParams, useLocation } from 'react-router-dom'
 import { api, signOut } from './api.js'
 import NewProject from './NewProject.jsx'
+import Impact from './Impact.jsx'
 import Overview from './Overview.jsx'
 import './workspace.css'
 
@@ -129,6 +130,7 @@ function Detail({ projects, onEdit, onDeleted }) {
       {error && <p role="alert" className="error">{error}</p>}
       <button className="primary" onClick={() => onEdit(p)}>Edit project</button>{' '}
       <button className="danger" onClick={remove}>Delete project</button>
+      {p.sourceName && <Impact key={p.id} projectId={p.id} />}
     </section>
   )
 }
