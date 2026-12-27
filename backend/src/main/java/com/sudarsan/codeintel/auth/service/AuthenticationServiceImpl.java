@@ -58,6 +58,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Override
     public LoginResponse login(LoginRequest request) {
 
+        if (!userRepository.existsByEmail(request.getEmail())) {
+            throw new IllegalArgumentException("Email not registered yet");
+        }
+
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(),
