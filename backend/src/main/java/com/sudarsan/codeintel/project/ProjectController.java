@@ -15,6 +15,28 @@ import java.util.*;
 public class ProjectController {
     private final ProjectService service;
     private final SourceService sources;
+    private final ParserService parser;
+
+    @GetMapping("/{id}/impact")
+    public ParserService.Impact impact(@PathVariable("id") UUID id,
+            @RequestParam("method") String method, Authentication auth) throws IOException {
+        service.get(id, auth.getName()); // ownership check, keep this first
+        return parser.impact(id, method);
+    }
+
+    @GetMapping("/{id}/calls")
+    public ParserService.CallGraph calls(@PathVariable("id") UUID id,
+            Authentication auth) throws IOException {
+        service.get(id, auth.getName()); // ownership check, keep this first
+        return parser.calls(id);
+    }
+
+    @GetMapping("/{id}/structure")
+    public List<ParserService.ParsedType> structure(@PathVariable("id") UUID id,
+            Authentication auth) throws IOException {
+        service.get(id, auth.getName()); // ownership check, keep this first
+        return parser.parse(id);
+    }
 
     @PostMapping(value = "/{id}/source", consumes = "multipart/form-data")
     public ProjectResponse upload(@PathVariable("id") UUID id,
